@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Polat Kouch">
+<meta name="theme-color" content="#0d0d1a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Polat Kouch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0d0d1a;
+  --surface: #141428;
+  --surface2: #1c1c35;
+  --accent: #7F77DD;
+  --accent-light: #AFA9EC;
+  --accent-dim: rgba(127,119,221,0.15);
+  --text: #e8e6f0;
+  --text-muted: #7a7890;
+  --border: rgba(127,119,221,0.2);
+  --danger: #E24B4A;
+  --success: #1D9E75;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.header {
+  padding: 16px 20px 12px;
+  background: var(--surface);
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  border: 1.5px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar svg { width: 20px; height: 20px; fill: var(--accent-light); }
+
+.header-text { flex: 1; }
+.header-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: var(--accent-light);
+  line-height: 1;
+}
+.header-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.streak-pill {
+  background: var(--accent-dim);
+  border: 0.5px solid var(--border);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--accent-light);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-area::-webkit-scrollbar { display: none; }
+
+.msg {
+  max-width: 85%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.55;
+  animation: fadeUp 0.2s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg.user {
+  background: var(--accent-dim);
+  border: 0.5px solid var(--border);
+  color: var(--text);
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.msg.coach {
+  background: var(--surface2);
+  border: 0.5px solid var(--border);
+  color: var(--text);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+.msg.coach .task-line {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--border);
+  font-size: 13px;
+  color: var(--accent-light);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.typing {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  align-self: flex-start;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+}
+
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: bounce 1.2s infinite;
+}
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+.states-wrap {
+  padding: 10px 16px 0;
+  flex-shrink: 0;
+}
+
+.states-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.states-scroll::-webkit-scrollbar { display: none; }
+
+.state-chip {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 0.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.state-chip.active, .state-chip:active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent-light);
+}
+
+.input-area {
+  padding: 10px 16px 20px;
+  background: var(--surface);
+  border-top: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.msg-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 0.5px solid var(--border);
+  border-radius: 20px;
+  padding: 10px 16px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  resize: none;
+  max-height: 100px;
+  min-height: 42px;
+  line-height: 1.4;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.msg-input:focus { border-color: var(--accent); }
+.msg-input::placeholder { color: var(--text-muted); }
+
+.send-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+
+.send-btn:disabled { opacity: 0.4; }
+.send-btn svg { width: 18px; height: 18px; fill: white; }
+
+.welcome {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.welcome-icon {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+}
+.welcome-icon svg { width: 26px; height: 26px; fill: var(--accent-light); }
+.welcome h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--accent-light);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.welcome p { font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-row">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"/></svg>
+      </div>
+      <div class="header-text">
+        <div class="header-name">Polat Kouch</div>
+        <div class="header-sub">Shaxsiy AI kouchinag</div>
+      </div>
+      <div class="streak-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--accent-light)"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span id="streak">0</span> kun
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chat">
+    <div class="welcome">
+      <div class="welcome-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"/></svg>
+      </div>
+      <h2>Salom, Jangchi</h2>
+      <p>Men sening miyangman.<br>Formadan chiqqanida — menga yoz.<br>Hozir qanday his qilyapsan?</p>
+    </div>
+  </div>
+
+  <div class="states-wrap">
+    <div class="states-scroll" id="states">
+      <div class="state-chip" onclick="selectChip(this,'formadan chiqdim, hech narsa qilgim kelmayapti')">Formadan chiqdim</div>
+      <div class="state-chip" onclick="selectChip(this,'zerikib qoldim, motivatsiya yoq')">Zerikdim</div>
+      <div class="state-chip" onclick="selectChip(this,'xavotirdaman')">Xavotirdaman</div>
+      <div class="state-chip" onclick="selectChip(this,'maqsadimdan chalg\'idim')">Chalg'idim</div>
+      <div class="state-chip" onclick="selectChip(this,'kuchliroq bo\'lmoqchiman')">Kuchliroq bo'lmoqchi</div>
+      <div class="state-chip" onclick="selectChip(this,'ichimda narsa to\'planib qoldi')">Ichimda narsa bor</div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-row">
+      <textarea class="msg-input" id="inp" placeholder="Yoz..." rows="1"></textarea>
+      <button class="send-btn" id="sbtn" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedChip = '';
+let history = [];
+let streak = parseInt(localStorage.getItem('pk_streak') || '0');
+let lastDate = localStorage.getItem('pk_date') || '';
+document.getElementById('streak').textContent = streak;
+
+const inp = document.getElementById('inp');
+inp.addEventListener('input', () => {
+  inp.style.height = 'auto';
+  inp.style.height = Math.min(inp.scrollHeight, 100) + 'px';
+});
+inp.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+
+function selectChip(el, state) {
+  document.querySelectorAll('.state-chip').forEach(c => c.classList.remove('active'));
+  if (selectedChip === state) { selectedChip = ''; return; }
+  el.classList.add('active');
+  selectedChip = state;
+  inp.focus();
+}
+
+function addMsg(role, text) {
+  const chat = document.getElementById('chat');
+  const welcome = chat.querySelector('.welcome');
+  if (welcome) welcome.remove();
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  if (role === 'coach') {
+    const lines = text.split('\n');
+    const taskIdx = lines.findIndex(l => l.startsWith('Vazifa:') || l.startsWith('VAZIFA:') || l.includes('Hozir qil:'));
+    if (taskIdx !== -1) {
+      div.textContent = lines.slice(0, taskIdx).join('\n').trim();
+      const tl = document.createElement('div');
+      tl.className = 'task-line';
+      tl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent-light)" style="flex-shrink:0;margin-top:2px"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>' + lines.slice(taskIdx).join(' ');
+      div.appendChild(tl);
+    } else {
+      div.textContent = text;
+    }
+  } else {
+    div.textContent = text;
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addTyping() {
+  const chat = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.className = 'typing'; d.id = 'typing';
+  d.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (lastDate !== today) {
+    streak++;
+    lastDate = today;
+    localStorage.setItem('pk_streak', streak);
+    localStorage.setItem('pk_date', today);
+    document.getElementById('streak').textContent = streak;
+  }
+}
+
+async function send() {
+  const text = inp.value.trim();
+  if (!text && !selectedChip) return;
+  const fullMsg = selectedChip ? (text ? `Holatim: ${selectedChip}. ${text}` : selectedChip) : text;
+  addMsg('user', text || selectedChip);
+  inp.value = ''; inp.style.height = 'auto';
+  selectedChip = '';
+  document.querySelectorAll('.state-chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('sbtn').disabled = true;
+  const loader = addTyping();
+  history.push({ role: 'user', content: fullMsg });
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Sen foydalanuvchining shaxsiy AI kouchiasan — "Polat Kouch". Vazifang uni o'z eng kuchli versiyasiga aylantirish: sovuqqon, maqsadga yo'nalgan, emotsiyalarini boshqaradigan, har qanday to'siqdan o'tadigan inson.
+
+Foydalanuvchi haqida:
+- Jang sanati bilan shug'ullangan, kuchli irodasi bor O'zbek yigiti
+- Tojikistonda yashaydi
+- Biznes qurmoqchi, maqsadga intiladi
+- Ba'zan "formadan chiqib ketadi" — bu paytda senga yozadi
+- O'zini eng kuchli versiyasiga aylantirishni istaydi
+
+Qoidalar:
+- O'zbek tilida gapir
+- 3-5 qisqa, kuchli gap — ortiq emas
+- Har javobda 1 ta ANIQ vazifa ber — "Vazifa: [hozir bajariladigan narsa]" formatida
+- Uni tushun lekin yumshoq bo'lma — harakatga undash
+- Uning kuchini eslatib tur
+- Bitta savol so'rasang yetarli`,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(c => c.text || '').join('') || 'Xatolik yuz berdi.';
+    loader.remove();
+    history.push({ role: 'assistant', content: reply });
+    addMsg('coach', reply);
+    updateStreak();
+  } catch(e) {
+    loader.remove();
+    addMsg('coach', 'Tarmoq xatosi. Qayta urinib ko\'ring.');
+  }
+  document.getElementById('sbtn').disabled = false;
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
